@@ -1,6 +1,6 @@
 =begin
 
-Copyright 2013-2023, Alexander C. Schreyer
+Copyright 2013-2026, Alexander C. Schreyer
 All rights reserved
 
 THIS SOFTWARE IS PROVIDED 'AS IS' AND WITHOUT ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR OR ANY COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THIS SOFTWARE OR THE USE OR OTHER DEALINGS IN THIS SOFTWARE.
@@ -11,13 +11,15 @@ License:        GPL (https://www.gnu.org/licenses/gpl-3.0.html)
 
 Author :        Alexander Schreyer, www.alexschreyer.net, mail@alexschreyer.net
 
-Website:        http://www.alexschreyer.net/projects/sketchup-news-plugin/
+Website:        https://www.alexschreyer.net/projects/sketchup-news-plugin/
 
 Name :          SketchUpNews
 
-Version:        1.3
+Version:        1.4
 
-Date :          2/29/2020
+Date :          12/16/2026
+
+Compatibility:  SketchUp 2017+
 
 Description :   Adds a menu item under Help that shows SketchUp news from blogs, 
                 discussions, and Twitter.
@@ -32,6 +34,11 @@ History:        1.0 (3/13/2013):
                 - Implemented new dialog for 2017
                 1.3 (2/29/2020):
                 - Instance var for dialog (SU 2020 compatibility)
+                1.4 (12/16/2026):
+                - Dropped WebDialog fallback (SU 2017+ HtmlDialog only)
+                - Added single-instance dialog reuse and HTTPS URLs
+                - Updated Help submenu with Help and Support links
+                - Updated loader path for .rbe/.rbs compatibility
                 
 
 =end
@@ -51,14 +58,14 @@ module AS_Extensions
 
   module AS_SketchupNews
   
-    @extversion           = "1.3"
+    @extversion           = "1.4"
     @exttitle             = "SketchUp News"
     @extname              = "as_sketchupnews"
     
-    @extdir = File.dirname(__FILE__)
+    @extdir = File.dirname(__FILE__).dup
     @extdir.force_encoding('UTF-8') if @extdir.respond_to?(:force_encoding)
-    
-    loader = File.join( @extdir , @extname , "as_sketchupnews.rb" )
+
+    loader = File.join(@extdir, @extname, @extname)
    
     extension             = SketchupExtension.new( @exttitle , loader )
     extension.copyright   = "Copyright 2013-#{Time.now.year} Alexander C. Schreyer"

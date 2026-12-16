@@ -3,7 +3,7 @@
 # ==================
 
 
-require 'sketchup.rb'
+require 'sketchup'
 
 
 # ==================
@@ -16,31 +16,31 @@ module AS_Extensions
 
     # ==================
     
-    def self.show_url( title , url )
-    # Show website either as a WebDialog or HtmlDialog
-    
-      if Sketchup.version.to_f < 17 then   # Use old dialog
-        @dlg = UI::WebDialog.new( title , true ,
-          title.gsub(/\s+/, "_") , 1000 , 600 , 100 , 100 , true);
-        @dlg.navigation_buttons_enabled = false
-        @dlg.set_url( url )
-        @dlg.show      
-      else   #Use new dialog
-        @dlg = UI::HtmlDialog.new( { :dialog_title => title, :width => 1000, :height => 600,
-          :style => UI::HtmlDialog::STYLE_DIALOG, :preferences_key => title.gsub(/\s+/, "_") } )
-        @dlg.set_url( url )
-        @dlg.show
-        @dlg.center
-      end  
-    
-    end    
+    def self.show_url(title, url)
+      # Show website in an HtmlDialog, reusing an existing open dialog
+      if @active_html_dialog && @active_html_dialog.visible?
+        @active_html_dialog.set_url(url)
+        @active_html_dialog.bring_to_front
+        return
+      end
+
+      @active_html_dialog = UI::HtmlDialog.new(
+        dialog_title: title,
+        width: 1000,
+        height: 600,
+        style: UI::HtmlDialog::STYLE_DIALOG,
+        preferences_key: title.gsub(/\s+/, '_')
+      )
+      @active_html_dialog.set_on_closed { @active_html_dialog = nil }
+      @active_html_dialog.set_url(url)
+      @active_html_dialog.show
+      @active_html_dialog.center
+    end # show_url
 
 
     def self.show_news
-    # Browse news using webdialog
-    
-      show_url( @exttitle , "http://sketchupfordesign.com/news-display/" ) 
-
+      # Browse news using HtmlDialog
+      show_url(@exttitle, 'https://sketchupfordesign.com/news-display/')
     end # show_news
 
 
@@ -49,8 +49,12 @@ module AS_Extensions
 
     if !file_loaded?(__FILE__)
 
-      # Add to the SketchUp help menu
-      UI.menu("Help").add_item("SketchUp News") { self.show_news }
+      # Add submenu to the SketchUp Help menu
+      menu = UI.menu('Help').add_submenu(@exttitle)
+      menu.add_item('Show SketchUp News') { show_news }
+      menu.add_separator
+      menu.add_item('Help') { show_url("#{@exttitle} - Help", 'https://alexschreyer.net/projects/sketchup-news-plugin/') }
+      menu.add_item('Support this Extension') { UI.openURL('https://alexschreyer.net/support') }
 
       # Let Ruby know we have loaded this file
       file_loaded(__FILE__)
