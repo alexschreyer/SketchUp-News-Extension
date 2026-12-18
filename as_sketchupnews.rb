@@ -13,7 +13,7 @@ Author :        Alexander Schreyer, www.alexschreyer.net, mail@alexschreyer.net
 
 Website:        https://www.alexschreyer.net/projects/sketchup-news-plugin/
 
-Name :          SketchUpNews
+Name :          News Viewer for SketchUp
 
 Version:        1.4
 
@@ -39,6 +39,7 @@ History:        1.0 (3/13/2013):
                 - Added single-instance dialog reuse and HTTPS URLs
                 - Updated Help submenu with Help and Support links
                 - Updated loader path for .rbe/.rbs compatibility
+                - Renamed extension to "News Viewer for SketchUp"
                 
 
 =end
@@ -59,7 +60,7 @@ module AS_Extensions
   module AS_SketchupNews
   
     @extversion           = "1.4"
-    @exttitle             = "SketchUp News"
+    @exttitle             = "News Viewer for SketchUp"
     @extname              = "as_sketchupnews"
     
     @extdir = File.dirname(__FILE__).dup
